@@ -11,6 +11,7 @@ public class NPCController : MonoBehaviour
     [SerializeField] private float respawnDelay = 1.2f;
 
     public bool IsActive { get; private set; } = true;
+    [SerializeField] private BoxCollider2D bounds;
 
     private Rigidbody2D rb;
     private Vector2 target;
@@ -78,6 +79,14 @@ public class NPCController : MonoBehaviour
 
     private void PickNewTarget()
     {
-        target = (Vector2)transform.position + Random.insideUnitCircle * 4f;
+        Vector2 random = Random.insideUnitCircle * 4f;
+        Vector2 candidate = (Vector2)transform.position + random;
+
+        Bounds b = bounds.bounds;
+        candidate.x = Mathf.Clamp(candidate.x, b.min.x, b.max.x);
+        candidate.y = Mathf.Clamp(candidate.y, b.min.y, b.max.y);
+
+        target = candidate;
     }
+
 }

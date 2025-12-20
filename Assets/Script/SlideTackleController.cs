@@ -65,4 +65,15 @@ public class SlideTackleController : MonoBehaviour
         isSliding = false;
         player.MovementLocked = false;
     }
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!isSliding) return;
+
+        NPCController npc = other.GetComponent<NPCController>();
+        if (npc == null || !npc.IsActive) return;
+
+        npc.OnHitBySlide();
+        OnSlideHit?.Invoke(npc);
+    }
+
 }
