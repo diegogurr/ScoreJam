@@ -7,9 +7,6 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager I { get; private set; }
 
-    [Header("Run Settings")]
-    [SerializeField] private int startLives = 3;
-
     [Header("Difficulty (optional)")]
     [SerializeField] private DifficultySettings difficulty;
 
@@ -31,9 +28,10 @@ public class GameManager : MonoBehaviour
     private const string HighScoreKey = "ScoreJam.HighScore";
 
     // scoring config (from difficulty)
-    private int pointsPerSuccess = 10;
-    private int streakIncreaseEverySuccesses = 3;
-    private int startingStreakValue = 1;
+    private int startLives;
+    private int pointsPerSuccess;
+    private int streakIncreaseEverySuccesses;
+    private int startingStreakValue;
     private int successesTowardNextStreak;
 
     private void Awake()
@@ -141,7 +139,16 @@ public class GameManager : MonoBehaviour
 
     private void ApplyDifficultyIfAny()
     {
-        if (difficulty == null) return;
+        if (difficulty == null)
+        {
+            Debug.LogError("GameManager: DifficultySettings not assigned. Assign it on the GameManager to avoid mismatched defaults.", this);
+            // Safe defaults (still not editable in random inspectors anymore).
+            startLives = 3;
+            pointsPerSuccess = 10;
+            streakIncreaseEverySuccesses = 3;
+            startingStreakValue = 1;
+            return;
+        }
 
         // Run-wide values
         startLives = difficulty.startLives;

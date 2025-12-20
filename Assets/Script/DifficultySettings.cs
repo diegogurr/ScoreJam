@@ -14,8 +14,11 @@ public class DifficultySettings : ScriptableObject
     [Min(0f)] public float slideDuration = 0.25f;
     [Min(0f)] public float slideCooldown = 0.45f;
 
-    [Header("NPC")]
+    [Header("NPC Spawn")]
     [Min(0)] public int npcCount = 4;
+    [Min(0f)] public float npcSpawnPadding = 0.5f;
+
+    [Header("NPC Move/AI")]
     [Min(0f)] public float npcMoveSpeed = 3f;
     [Min(0f)] public float npcSteer = 8f;
     [Min(0f)] public float npcRespawnDelay = 1.2f;

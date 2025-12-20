@@ -4,10 +4,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerController))]
 public class SlideTackleController : MonoBehaviour
 {
-    [Header("Slide")]
-    [SerializeField] private float slideSpeed = 14f;
-    [SerializeField] private float slideDuration = 0.25f;
-    [SerializeField] private float slideCooldown = 0.45f;
+    // Tunables come only from DifficultySettings.
+    private float slideSpeed;
+    private float slideDuration;
+    private float slideCooldown;
 
     private PlayerController player;
     private float slideTimer;

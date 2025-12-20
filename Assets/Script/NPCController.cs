@@ -3,18 +3,13 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class NPCController : MonoBehaviour
 {
-    [Header("Move")]
-    [SerializeField] private float moveSpeed = 3f;
-    [SerializeField] private float steer = 8f;
-    [Min(0f)]
-    [SerializeField] private float wanderRadius = 4f;
-    [Min(0f)]
-    [SerializeField] private float targetReachedDistance = 0.5f;
-
-    [Header("Respawn")]
-    [SerializeField] private float respawnDelay = 1.2f;
-    [Min(0f)]
-    [SerializeField] private float respawnRandomBonus = 0.4f;
+    // Tunables come only from DifficultySettings.
+    private float moveSpeed;
+    private float steer;
+    private float wanderRadius;
+    private float targetReachedDistance;
+    private float respawnDelay;
+    private float respawnRandomBonus;
 
     public bool IsActive { get; private set; } = true;
     [SerializeField] private BoxCollider2D bounds;

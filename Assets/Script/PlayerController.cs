@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Movement")]
-    [SerializeField] private float moveSpeed = 5f;
+    // Tunables come only from DifficultySettings.
+    private float moveSpeed;
 
     public Vector2 MoveInput { get; private set; }
     public Vector2 FacingDir { get; private set; } = Vector2.right;

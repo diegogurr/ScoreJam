@@ -11,8 +11,7 @@ public class NPCSpawner : MonoBehaviour
 
     [Header("Spawn Area")]
     [SerializeField] private BoxCollider2D bounds;
-    [Min(0f)]
-    [SerializeField] private float spawnPadding = 0.5f;
+    // Tunable comes only from DifficultySettings (npcSpawnPadding).
 
     [Header("Template (optional)")]
     [Tooltip("If null, the spawner will use the first NPCController found under this object as the template.")]
@@ -113,7 +112,8 @@ public class NPCSpawner : MonoBehaviour
         if (npc != null)
             ConfigureNPC(npc);
 
-        go.transform.position = RandomPointInBounds(bounds, spawnPadding);
+        float padding = difficulty != null ? Mathf.Max(0f, difficulty.npcSpawnPadding) : 0.5f;
+        go.transform.position = RandomPointInBounds(bounds, padding);
     }
 
     private void RemoveExtras(int toRemove)

@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class RefereeController : MonoBehaviour
 {
-    [Header("Vision")]
-    [SerializeField] private float viewDistance = 6f;
-    [SerializeField] private float coneAngle = 90f;
-    [SerializeField] private float rotationSpeed = 90f;
+    // Tunables come only from DifficultySettings.
+    private float viewDistance;
+    private float coneAngle;
+    private float rotationSpeed;
 
     private float currentAngle;
     private Vector2 forward;
