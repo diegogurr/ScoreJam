@@ -1,4 +1,5 @@
 using System;
+using Dan.Main;
 using TMPro;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ public class GameManager : MonoBehaviour
     
     public string Username { get; private set; }
     public event Action OnRunStarted;
+    public event Action OnMenuOpened;
     public event Action OnRunEnded;
     public event Action<int> OnScoreChanged;
     public event Action<int> OnLivesChanged;
@@ -28,6 +30,7 @@ public class GameManager : MonoBehaviour
     public event Action<int> OnHighScoreChanged;
 
     private const string HighScoreKey = "ScoreJam.HighScore";
+    private int lastRefereeBuffStep = -1;
 
     // scoring config (from difficulty)
     private int startLives;
@@ -51,7 +54,15 @@ public class GameManager : MonoBehaviour
         if (I != null && I != this) { Destroy(gameObject); return; }
         I = this;
 
-        Username = GenerateRandomUsername();
+        if (PlayerPrefs.HasKey("PlayerName"))
+            Username = PlayerPrefs.GetString("PlayerName");
+        else
+        {
+            Username = GenerateRandomUsername();
+            PlayerPrefs.SetString("PlayerName", Username);
+        }
+        
+        
         HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
     }
 
@@ -64,6 +75,7 @@ public class GameManager : MonoBehaviour
     public void ToMenu()
     {
         State = GameState.Menu;
+        OnMenuOpened?.Invoke();
         ResetRunValues();
     }
 
@@ -82,6 +94,7 @@ public class GameManager : MonoBehaviour
         State = GameState.GameOver;
         OnRunEnded?.Invoke();
         leaderboardManager.UploadScore();
+        LeaderboardCreator.ResetPlayer();
     }
 
     public void TogglePause()
@@ -224,6 +237,8 @@ public class GameManager : MonoBehaviour
 
         runTimeSeconds += Time.deltaTime;
         UpdateNpcSpeedRamp(force: false);
+        UpdateRefereeBuff();
+
     }
 
     private void UpdateNpcSpeedRamp(bool force)
@@ -244,6 +259,35 @@ public class GameManager : MonoBehaviour
         foreach (var n in FindObjectsOfType<NPCController>())
             n.SetMoveSpeedMultiplier(NpcSpeedMultiplier);
     }
+    private void UpdateRefereeBuff()
+    {
+        if (difficulty == null || difficulty.refereeBuffEverySeconds <= 0f)
+            return;
+
+        int step = Mathf.FloorToInt(runTimeSeconds / difficulty.refereeBuffEverySeconds);
+        if (step == lastRefereeBuffStep) return;
+
+        lastRefereeBuffStep = step;
+
+        float distMult = Mathf.Min(
+            1f + step * difficulty.refereeDistanceBuffPerStep,
+            difficulty.refereeMaxDistanceMultiplier
+        );
+
+        float angleMult = Mathf.Min(
+            1f + step * difficulty.refereeAngleBuffPerStep,
+            difficulty.refereeMaxAngleMultiplier
+        );
+
+        float rotMult = Mathf.Min(
+            1f + step * difficulty.refereeRotationBuffPerStep,
+            difficulty.refereeMaxRotationMultiplier
+        );
+
+        foreach (var r in FindObjectsOfType<RefereeController>())
+            r.ApplyBuff(distMult, angleMult, rotMult);
+    }
+
     private string GenerateRandomUsername()
     {
         return "Player" + UnityEngine.Random.Range(1000, 9999);
@@ -251,6 +295,9 @@ public class GameManager : MonoBehaviour
     public void SetUsername(string name)
     {
         Username = name;
+        PlayerPrefs.SetString("PlayerName", name);
+        PlayerPrefs.Save();
     }
+
 
 }

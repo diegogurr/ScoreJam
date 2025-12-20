@@ -11,6 +11,7 @@ public class UIStateController : MonoBehaviour
         UpdateUI(GameManager.I.State);
         GameManager.I.OnRunStarted += OnRunStarted;
         GameManager.I.OnRunEnded += OnRunEnded;
+        GameManager.I.OnMenuOpened += OnMenuOpened;
     }
 
     private void OnDestroy()
@@ -23,7 +24,10 @@ public class UIStateController : MonoBehaviour
     {
         UpdateUI(GameState.Playing);
     }
-
+    private void OnMenuOpened()
+    {
+        UpdateUI(GameState.Menu);
+    }
     private void OnRunEnded()
     {
         UpdateUI(GameState.GameOver);

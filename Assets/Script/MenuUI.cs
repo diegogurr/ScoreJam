@@ -8,6 +8,7 @@ public class MenuUI : MonoBehaviour
     private void Start()
     {
         usernameInput.text = GameManager.I.Username;
+        usernameInput.onValueChanged.AddListener(OnUsernameChanged);
     }
 
     public void OnUsernameChanged(string value)

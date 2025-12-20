@@ -32,10 +32,21 @@ public class DifficultySettings : ScriptableObject
     [Min(0.01f)] public float npcSpeedMultiplierEverySeconds = 10f; // Y
     [Min(0f)] public float npcSpeedMultiplierMax = 0f; // 0 = no max
 
+    
     [Header("Referee")]
     [Min(0f)] public float refereeViewDistance = 6f;
     [Range(0f, 360f)] public float refereeConeAngle = 90f;
     [Min(0f)] public float refereeRotationSpeed = 90f;
+    
+    [Header("Referee Ramp (over time)")]
+    [Min(0.01f)] public float refereeBuffEverySeconds = 15f;
+    [Min(0f)] public float refereeDistanceBuffPerStep = 0.1f;
+    [Min(0f)] public float refereeAngleBuffPerStep = 0.05f;
+    [Min(0f)] public float refereeRotationBuffPerStep = 0.1f;
+
+    [Min(1f)] public float refereeMaxDistanceMultiplier = 2f;
+    [Min(1f)] public float refereeMaxAngleMultiplier = 1.5f;
+    [Min(1f)] public float refereeMaxRotationMultiplier = 2f;
 
     [Header("Scoring")]
     [Min(0f)] public float pointsPerSuccess = 10f;
