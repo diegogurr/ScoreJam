@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 public enum GameState { Menu, Playing, PowerUpChoice, GameOver, Paused }
@@ -9,7 +10,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Difficulty (optional)")]
     [SerializeField] private DifficultySettings difficulty;
-
+    public LeaderboardManager leaderboardManager;
     public GameState State { get; private set; } = GameState.Menu;
 
     public int Score { get; private set; }
@@ -17,7 +18,8 @@ public class GameManager : MonoBehaviour
     public float Multiplier { get; private set; } = 1f;
     public int Lives { get; private set; }
     public int HighScore { get; private set; }
-
+    
+    public string Username { get; private set; }
     public event Action OnRunStarted;
     public event Action OnRunEnded;
     public event Action<int> OnScoreChanged;
@@ -49,13 +51,14 @@ public class GameManager : MonoBehaviour
         if (I != null && I != this) { Destroy(gameObject); return; }
         I = this;
 
+        Username = GenerateRandomUsername();
         HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
     }
 
+
     private void Start()
     {
-        //ToMenu();
-        StartRun();
+        ToMenu();
     }
 
     public void ToMenu()
@@ -78,6 +81,7 @@ public class GameManager : MonoBehaviour
         if (State == GameState.GameOver) return;
         State = GameState.GameOver;
         OnRunEnded?.Invoke();
+        leaderboardManager.UploadScore();
     }
 
     public void TogglePause()
@@ -240,4 +244,13 @@ public class GameManager : MonoBehaviour
         foreach (var n in FindObjectsOfType<NPCController>())
             n.SetMoveSpeedMultiplier(NpcSpeedMultiplier);
     }
+    private string GenerateRandomUsername()
+    {
+        return "Player" + UnityEngine.Random.Range(1000, 9999);
+    }
+    public void SetUsername(string name)
+    {
+        Username = name;
+    }
+
 }
