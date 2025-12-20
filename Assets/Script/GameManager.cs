@@ -10,23 +10,38 @@ public class GameManager : MonoBehaviour
     [Header("Run Settings")]
     [SerializeField] private int startLives = 3;
 
+    [Header("Difficulty (optional)")]
+    [SerializeField] private DifficultySettings difficulty;
+
     public GameState State { get; private set; } = GameState.Menu;
 
     public int Score { get; private set; }
-    public int Streak { get; private set; }
+    public int Streak { get; private set; } = 1; // used as multiplier
     public int Multiplier { get; private set; } = 1;
     public int Lives { get; private set; }
+    public int HighScore { get; private set; }
 
     public event Action OnRunStarted;
     public event Action OnRunEnded;
     public event Action<int> OnScoreChanged;
     public event Action<int> OnLivesChanged;
     public event Action<int, int> OnStreakChanged;
+    public event Action<int> OnHighScoreChanged;
+
+    private const string HighScoreKey = "ScoreJam.HighScore";
+
+    // scoring config (from difficulty)
+    private int pointsPerSuccess = 10;
+    private int streakIncreaseEverySuccesses = 3;
+    private int startingStreakValue = 1;
+    private int successesTowardNextStreak;
 
     private void Awake()
     {
         if (I != null && I != this) { Destroy(gameObject); return; }
         I = this;
+
+        HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
     }
 
     private void Start()
@@ -43,6 +58,7 @@ public class GameManager : MonoBehaviour
 
     public void StartRun()
     {
+        ApplyDifficultyIfAny();
         ResetRunValues();
         State = GameState.Playing;
         OnRunStarted?.Invoke();
@@ -66,13 +82,44 @@ public class GameManager : MonoBehaviour
     {
         Score = Mathf.Max(0, Score + amount);
         OnScoreChanged?.Invoke(Score);
+
+        if (Score > HighScore)
+        {
+            HighScore = Score;
+            PlayerPrefs.SetInt(HighScoreKey, HighScore);
+            OnHighScoreChanged?.Invoke(HighScore);
+        }
     }
 
     public void SetStreak(int streak)
     {
-        Streak = Mathf.Max(0, streak);
-        Multiplier = 1 + (Streak / 5);
+        Streak = Mathf.Max(1, streak);
+        Multiplier = Streak;
         OnStreakChanged?.Invoke(Streak, Multiplier);
+    }
+
+    public void RegisterSuccessfulSlide()
+    {
+        successesTowardNextStreak++;
+        if (successesTowardNextStreak >= Mathf.Max(1, streakIncreaseEverySuccesses))
+        {
+            successesTowardNextStreak = 0;
+            SetStreak(Streak + 1);
+        }
+        else
+        {
+            OnStreakChanged?.Invoke(Streak, Multiplier);
+        }
+
+        int points = Mathf.Max(0, pointsPerSuccess) * Mathf.Max(1, Streak);
+        AddScore(points);
+    }
+
+    public void RegisterFoul()
+    {
+        successesTowardNextStreak = 0;
+        SetStreak(startingStreakValue);
+        LoseLife();
     }
 
     public void LoseLife()
@@ -87,8 +134,40 @@ public class GameManager : MonoBehaviour
     private void ResetRunValues()
     {
         Score = 0;
-        SetStreak(0);
+        successesTowardNextStreak = 0;
+        SetStreak(startingStreakValue);
         Lives = startLives;
+    }
+
+    private void ApplyDifficultyIfAny()
+    {
+        if (difficulty == null) return;
+
+        // Run-wide values
+        startLives = difficulty.startLives;
+        pointsPerSuccess = difficulty.pointsPerSuccess;
+        streakIncreaseEverySuccesses = difficulty.streakIncreaseEverySuccesses;
+        startingStreakValue = difficulty.startingStreakValue;
+
+        // Player + abilities
+        foreach (var p in FindObjectsOfType<PlayerController>())
+            p.ApplyDifficulty(difficulty);
+
+        foreach (var s in FindObjectsOfType<SlideTackleController>())
+            s.ApplyDifficulty(difficulty);
+
+        // Referee
+        foreach (var r in FindObjectsOfType<RefereeController>())
+            r.ApplyDifficulty(difficulty);
+        // FoulSystem has no tunables; it just routes foul/success.
+
+        // NPCs: apply settings; spawner (if present) can also enforce count.
+        foreach (var n in FindObjectsOfType<NPCController>())
+            n.ApplyDifficulty(difficulty);
+
+        var spawner = FindObjectOfType<NPCSpawner>();
+        if (spawner != null)
+            spawner.ApplyDifficulty(difficulty);
     }
 
     private void BroadcastAll()
@@ -96,5 +175,6 @@ public class GameManager : MonoBehaviour
         OnScoreChanged?.Invoke(Score);
         OnLivesChanged?.Invoke(Lives);
         OnStreakChanged?.Invoke(Streak, Multiplier);
+        OnHighScoreChanged?.Invoke(HighScore);
     }
 }

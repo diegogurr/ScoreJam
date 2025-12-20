@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(-50)]
 public class FoulSystem : MonoBehaviour
 {
     [Header("Refs")]
@@ -7,36 +8,63 @@ public class FoulSystem : MonoBehaviour
     [SerializeField] private RefereeController referee;
     [SerializeField] private Transform player;
 
-    [Header("Scoring")]
-    [SerializeField] private int basePoints = 10;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnsureExists()
+    {
+        // If the scene doesn't contain a FoulSystem, create one automatically so scoring works.
+        if (FindFirstObjectByType<FoulSystem>() != null) return;
+        var go = new GameObject("FoulSystem");
+        go.AddComponent<FoulSystem>();
+    }
 
     private void Awake()
     {
+        AutoWireIfNeeded();
+
+        if (slide == null)
+        {
+            Debug.LogWarning("FoulSystem: slide reference missing; scoring will not work.", this);
+            return;
+        }
+
         slide.OnSlideHit += ResolveFoul;
+    }
+
+    private void AutoWireIfNeeded()
+    {
+        if (slide == null) slide = FindFirstObjectByType<SlideTackleController>();
+        if (referee == null) referee = FindFirstObjectByType<RefereeController>();
+
+        if (player == null)
+        {
+            var pc = FindFirstObjectByType<PlayerController>();
+            if (pc != null) player = pc.transform;
+        }
     }
 
     private void ResolveFoul(NPCController npc)
     {
+        if (referee == null || player == null)
+        {
+            Debug.LogWarning("FoulSystem: referee/player reference missing; treating as foul.", this);
+            GameManager.I.RegisterFoul();
+            return;
+        }
+
         bool seen = referee.IsPlayerSeen(player.position);
 
         if (seen)
         {
-            // Punizione
-            GameManager.I.SetStreak(0);
-            GameManager.I.LoseLife();
+            GameManager.I.RegisterFoul();
             return;
         }
 
-        // Successo
-        int newStreak = GameManager.I.Streak + 1;
-        GameManager.I.SetStreak(newStreak);
-
-        int points = basePoints * GameManager.I.Multiplier;
-        GameManager.I.AddScore(points);
+        GameManager.I.RegisterSuccessfulSlide();
     }
 
     private void OnDestroy()
     {
-        slide.OnSlideHit -= ResolveFoul;
+        if (slide != null)
+            slide.OnSlideHit -= ResolveFoul;
     }
 }

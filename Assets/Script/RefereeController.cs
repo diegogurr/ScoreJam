@@ -21,6 +21,14 @@ public class RefereeController : MonoBehaviour
         );
     }
 
+    public void ApplyDifficulty(DifficultySettings settings)
+    {
+        if (settings == null) return;
+        viewDistance = settings.refereeViewDistance;
+        coneAngle = settings.refereeConeAngle;
+        rotationSpeed = settings.refereeRotationSpeed;
+    }
+
     public bool IsPlayerSeen(Vector2 playerPos)
     {
         Vector2 toPlayer = playerPos - (Vector2)transform.position;

@@ -22,12 +22,27 @@ public class SlideTackleController : MonoBehaviour
         player = GetComponent<PlayerController>();
     }
 
+    public void ApplyDifficulty(DifficultySettings settings)
+    {
+        if (settings == null) return;
+        slideSpeed = settings.slideSpeed;
+        slideDuration = settings.slideDuration;
+        slideCooldown = settings.slideCooldown;
+    }
+
     private void Update()
     {
         if (GameManager.I.State != GameState.Playing) return;
 
         if (cooldownTimer > 0)
             cooldownTimer -= Time.deltaTime;
+
+        // Fallback: allow SPACE to trigger slide even if the InputActions binding isn't set.
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            if (cooldownTimer <= 0 && !isSliding)
+                StartSlide();
+        }
 
         if (!isSliding) return;
 
@@ -64,6 +79,17 @@ public class SlideTackleController : MonoBehaviour
     {
         isSliding = false;
         player.MovementLocked = false;
+    }
+
+    /// <summary>0..1, where 1 means "ready".</summary>
+    public float CooldownNormalized
+    {
+        get
+        {
+            if (slideCooldown <= 0f) return 1f;
+            if (isSliding) return 0f;
+            return Mathf.Clamp01(1f - (cooldownTimer / slideCooldown));
+        }
     }
     private void OnTriggerEnter2D(Collider2D other)
     {

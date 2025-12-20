@@ -6,9 +6,15 @@ public class NPCController : MonoBehaviour
     [Header("Move")]
     [SerializeField] private float moveSpeed = 3f;
     [SerializeField] private float steer = 8f;
+    [Min(0f)]
+    [SerializeField] private float wanderRadius = 4f;
+    [Min(0f)]
+    [SerializeField] private float targetReachedDistance = 0.5f;
 
     [Header("Respawn")]
     [SerializeField] private float respawnDelay = 1.2f;
+    [Min(0f)]
+    [SerializeField] private float respawnRandomBonus = 0.4f;
 
     public bool IsActive { get; private set; } = true;
     [SerializeField] private BoxCollider2D bounds;
@@ -31,6 +37,22 @@ public class NPCController : MonoBehaviour
         PickNewTarget();
     }
 
+    public void ApplyDifficulty(DifficultySettings settings)
+    {
+        if (settings == null) return;
+        moveSpeed = settings.npcMoveSpeed;
+        steer = settings.npcSteer;
+        respawnDelay = settings.npcRespawnDelay;
+        respawnRandomBonus = settings.npcRespawnRandomBonus;
+        wanderRadius = settings.npcWanderRadius;
+        targetReachedDistance = settings.npcTargetReachedDistance;
+    }
+
+    public void SetBounds(BoxCollider2D newBounds)
+    {
+        bounds = newBounds;
+    }
+
     private void Update()
     {
         if (GameManager.I.State != GameState.Playing) return;
@@ -43,7 +65,7 @@ public class NPCController : MonoBehaviour
             return;
         }
 
-        if (((Vector2)transform.position - target).sqrMagnitude < 0.5f)
+        if (((Vector2)transform.position - target).sqrMagnitude < targetReachedDistance * targetReachedDistance)
             PickNewTarget();
     }
 
@@ -62,7 +84,7 @@ public class NPCController : MonoBehaviour
 
         IsActive = false;
         rb.linearVelocity = Vector2.zero;
-        respawnTimer = respawnDelay + Random.Range(0f, 0.4f);
+        respawnTimer = respawnDelay + Random.Range(0f, respawnRandomBonus);
 
         if (sr) sr.enabled = false;
         if (col) col.enabled = false;
@@ -79,8 +101,15 @@ public class NPCController : MonoBehaviour
 
     private void PickNewTarget()
     {
-        Vector2 random = Random.insideUnitCircle * 4f;
+        Vector2 random = Random.insideUnitCircle * wanderRadius;
         Vector2 candidate = (Vector2)transform.position + random;
+
+        if (bounds == null)
+        {
+            // Fallback: keep target around current position if bounds isn't assigned.
+            target = candidate;
+            return;
+        }
 
         Bounds b = bounds.bounds;
         candidate.x = Mathf.Clamp(candidate.x, b.min.x, b.max.x);

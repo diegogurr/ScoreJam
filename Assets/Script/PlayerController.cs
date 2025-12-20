@@ -21,6 +21,12 @@ public class PlayerController : MonoBehaviour
         rb.freezeRotation = true;
     }
 
+    public void ApplyDifficulty(DifficultySettings settings)
+    {
+        if (settings == null) return;
+        moveSpeed = settings.playerMoveSpeed;
+    }
+
     // === INPUT SYSTEM CALLBACK ===
     public void Move(InputAction.CallbackContext context)
     {
