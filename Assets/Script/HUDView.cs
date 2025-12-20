@@ -8,6 +8,7 @@ public class HUDView : MonoBehaviour
     [SerializeField] private TMP_Text highScoreText;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text livesText;
+    [SerializeField] private TMP_Text multiplierText;
 
     [Header("Slide Cooldown")]
     [SerializeField] private Slider slideCooldownSlider;
@@ -49,11 +50,13 @@ public class HUDView : MonoBehaviour
         GameManager.I.OnScoreChanged += OnScoreChanged;
         GameManager.I.OnHighScoreChanged += OnHighScoreChanged;
         GameManager.I.OnLivesChanged += OnLivesChanged;
+        GameManager.I.OnStreakChanged += OnStreakChanged;
 
         // init
         OnHighScoreChanged(GameManager.I.HighScore);
         OnScoreChanged(GameManager.I.Score);
         OnLivesChanged(GameManager.I.Lives);
+        OnStreakChanged(GameManager.I.Streak, GameManager.I.Multiplier);
     }
 
     private void UnhookGameManager()
@@ -62,6 +65,7 @@ public class HUDView : MonoBehaviour
         GameManager.I.OnScoreChanged -= OnScoreChanged;
         GameManager.I.OnHighScoreChanged -= OnHighScoreChanged;
         GameManager.I.OnLivesChanged -= OnLivesChanged;
+        GameManager.I.OnStreakChanged -= OnStreakChanged;
         hooked = false;
     }
 
@@ -81,6 +85,12 @@ public class HUDView : MonoBehaviour
     {
         if (livesText != null)
             livesText.text = $"LIVES: {lives}";
+    }
+
+    private void OnStreakChanged(int streak, int multiplier)
+    {
+        if (multiplierText != null)
+            multiplierText.text = $"x{multiplier}";
     }
 }
 
