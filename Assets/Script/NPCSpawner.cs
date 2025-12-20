@@ -138,6 +138,10 @@ public class NPCSpawner : MonoBehaviour
         npc.SetBounds(bounds);
         if (difficulty != null)
             npc.ApplyDifficulty(difficulty);
+
+        // Make sure newly spawned NPCs immediately match the current ramp multiplier.
+        if (GameManager.I != null)
+            npc.SetMoveSpeedMultiplier(GameManager.I.NpcSpeedMultiplier);
     }
 
     private static Vector2 RandomPointInBounds(BoxCollider2D box, float padding)

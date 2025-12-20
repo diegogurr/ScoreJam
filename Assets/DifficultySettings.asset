@@ -17,16 +17,22 @@ MonoBehaviour:
   slideSpeed: 14
   slideDuration: 0.25
   slideCooldown: 1
-  npcCount: 4
+  npcCount: 6
+  npcSpawnPadding: 0.5
   npcMoveSpeed: 3
   npcSteer: 8
   npcRespawnDelay: 1.2
   npcRespawnRandomBonus: 0.4
   npcWanderRadius: 4
   npcTargetReachedDistance: 0.5
+  npcSpeedMultiplierStart: 1
+  npcSpeedMultiplierIncrease: 0.1
+  npcSpeedMultiplierEverySeconds: 10
+  npcSpeedMultiplierMax: 0
   refereeViewDistance: 6
   refereeConeAngle: 90
   refereeRotationSpeed: 90
   pointsPerSuccess: 10
-  streakIncreaseEverySuccesses: 3
+  streakIncreaseEverySuccesses: 5
+  streakIncreaseAmount: 0.5
   startingStreakValue: 1

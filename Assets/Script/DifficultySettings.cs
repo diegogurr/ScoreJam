@@ -26,15 +26,22 @@ public class DifficultySettings : ScriptableObject
     [Min(0f)] public float npcWanderRadius = 4f;
     [Min(0f)] public float npcTargetReachedDistance = 0.5f;
 
+    [Header("NPC Speed Ramp (over time)")]
+    [Min(0f)] public float npcSpeedMultiplierStart = 1f;
+    [Min(0f)] public float npcSpeedMultiplierIncrease = 0.1f; // X
+    [Min(0.01f)] public float npcSpeedMultiplierEverySeconds = 10f; // Y
+    [Min(0f)] public float npcSpeedMultiplierMax = 0f; // 0 = no max
+
     [Header("Referee")]
     [Min(0f)] public float refereeViewDistance = 6f;
     [Range(0f, 360f)] public float refereeConeAngle = 90f;
     [Min(0f)] public float refereeRotationSpeed = 90f;
 
     [Header("Scoring")]
-    [Min(0)] public int pointsPerSuccess = 10;
+    [Min(0f)] public float pointsPerSuccess = 10f;
     [Min(1)] public int streakIncreaseEverySuccesses = 3;
-    [Min(1)] public int startingStreakValue = 1;
+    [Min(0f)] public float streakIncreaseAmount = 1f; // X
+    [Min(0f)] public float startingStreakValue = 1f;
 }
 
 

@@ -4,7 +4,8 @@ using UnityEngine;
 public class NPCController : MonoBehaviour
 {
     // Tunables come only from DifficultySettings.
-    private float moveSpeed;
+    private float baseMoveSpeed;
+    private float moveSpeedMultiplier = 1f;
     private float steer;
     private float wanderRadius;
     private float targetReachedDistance;
@@ -35,12 +36,17 @@ public class NPCController : MonoBehaviour
     public void ApplyDifficulty(DifficultySettings settings)
     {
         if (settings == null) return;
-        moveSpeed = settings.npcMoveSpeed;
+        baseMoveSpeed = settings.npcMoveSpeed;
         steer = settings.npcSteer;
         respawnDelay = settings.npcRespawnDelay;
         respawnRandomBonus = settings.npcRespawnRandomBonus;
         wanderRadius = settings.npcWanderRadius;
         targetReachedDistance = settings.npcTargetReachedDistance;
+    }
+
+    public void SetMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier = Mathf.Max(0f, multiplier);
     }
 
     public void SetBounds(BoxCollider2D newBounds)
@@ -69,7 +75,8 @@ public class NPCController : MonoBehaviour
         if (!IsActive) return;
 
         Vector2 dir = (target - (Vector2)transform.position).normalized;
-        Vector2 desired = dir * moveSpeed;
+        float speed = baseMoveSpeed * moveSpeedMultiplier;
+        Vector2 desired = dir * speed;
         rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, desired, 1f - Mathf.Exp(-steer * Time.fixedDeltaTime));
     }
 

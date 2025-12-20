@@ -13,8 +13,8 @@ public class GameManager : MonoBehaviour
     public GameState State { get; private set; } = GameState.Menu;
 
     public int Score { get; private set; }
-    public int Streak { get; private set; } = 1; // used as multiplier
-    public int Multiplier { get; private set; } = 1;
+    public float Streak { get; private set; } = 1f; // used as multiplier
+    public float Multiplier { get; private set; } = 1f;
     public int Lives { get; private set; }
     public int HighScore { get; private set; }
 
@@ -22,17 +22,27 @@ public class GameManager : MonoBehaviour
     public event Action OnRunEnded;
     public event Action<int> OnScoreChanged;
     public event Action<int> OnLivesChanged;
-    public event Action<int, int> OnStreakChanged;
+    public event Action<float, float> OnStreakChanged;
     public event Action<int> OnHighScoreChanged;
 
     private const string HighScoreKey = "ScoreJam.HighScore";
 
     // scoring config (from difficulty)
     private int startLives;
-    private int pointsPerSuccess;
+    private float pointsPerSuccess;
     private int streakIncreaseEverySuccesses;
-    private int startingStreakValue;
+    private float streakIncreaseAmount;
+    private float startingStreakValue;
     private int successesTowardNextStreak;
+
+    // npc speed ramp (from difficulty)
+    public float NpcSpeedMultiplier { get; private set; } = 1f;
+    private float npcSpeedMultiplierStart = 1f;
+    private float npcSpeedMultiplierIncrease = 0f;
+    private float npcSpeedMultiplierEverySeconds = 9999f;
+    private float npcSpeedMultiplierMax = 0f; // 0 = no max
+    private float runTimeSeconds;
+    private int lastNpcRampStep = -1;
 
     private void Awake()
     {
@@ -89,9 +99,9 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void SetStreak(int streak)
+    public void SetStreak(float streak)
     {
-        Streak = Mathf.Max(1, streak);
+        Streak = Mathf.Max(1f, streak);
         Multiplier = Streak;
         OnStreakChanged?.Invoke(Streak, Multiplier);
     }
@@ -102,14 +112,14 @@ public class GameManager : MonoBehaviour
         if (successesTowardNextStreak >= Mathf.Max(1, streakIncreaseEverySuccesses))
         {
             successesTowardNextStreak = 0;
-            SetStreak(Streak + 1);
+            SetStreak(Streak + Mathf.Max(0f, streakIncreaseAmount));
         }
         else
         {
             OnStreakChanged?.Invoke(Streak, Multiplier);
         }
 
-        int points = Mathf.Max(0, pointsPerSuccess) * Mathf.Max(1, Streak);
+        int points = Mathf.RoundToInt(Mathf.Max(0f, pointsPerSuccess) * Mathf.Max(1f, Streak));
         AddScore(points);
     }
 
@@ -135,6 +145,10 @@ public class GameManager : MonoBehaviour
         successesTowardNextStreak = 0;
         SetStreak(startingStreakValue);
         Lives = startLives;
+
+        runTimeSeconds = 0f;
+        lastNpcRampStep = -1;
+        UpdateNpcSpeedRamp(force: true);
     }
 
     private void ApplyDifficultyIfAny()
@@ -144,9 +158,15 @@ public class GameManager : MonoBehaviour
             Debug.LogError("GameManager: DifficultySettings not assigned. Assign it on the GameManager to avoid mismatched defaults.", this);
             // Safe defaults (still not editable in random inspectors anymore).
             startLives = 3;
-            pointsPerSuccess = 10;
+            pointsPerSuccess = 10f;
             streakIncreaseEverySuccesses = 3;
-            startingStreakValue = 1;
+            streakIncreaseAmount = 1f;
+            startingStreakValue = 1f;
+
+            npcSpeedMultiplierStart = 1f;
+            npcSpeedMultiplierIncrease = 0f;
+            npcSpeedMultiplierEverySeconds = 9999f;
+            npcSpeedMultiplierMax = 0f;
             return;
         }
 
@@ -154,7 +174,13 @@ public class GameManager : MonoBehaviour
         startLives = difficulty.startLives;
         pointsPerSuccess = difficulty.pointsPerSuccess;
         streakIncreaseEverySuccesses = difficulty.streakIncreaseEverySuccesses;
+        streakIncreaseAmount = difficulty.streakIncreaseAmount;
         startingStreakValue = difficulty.startingStreakValue;
+
+        npcSpeedMultiplierStart = difficulty.npcSpeedMultiplierStart;
+        npcSpeedMultiplierIncrease = difficulty.npcSpeedMultiplierIncrease;
+        npcSpeedMultiplierEverySeconds = difficulty.npcSpeedMultiplierEverySeconds;
+        npcSpeedMultiplierMax = difficulty.npcSpeedMultiplierMax;
 
         // Player + abilities
         foreach (var p in FindObjectsOfType<PlayerController>())
@@ -172,6 +198,9 @@ public class GameManager : MonoBehaviour
         foreach (var n in FindObjectsOfType<NPCController>())
             n.ApplyDifficulty(difficulty);
 
+        // Apply current ramp multiplier immediately after difficulty is applied.
+        UpdateNpcSpeedRamp(force: true);
+
         var spawner = FindObjectOfType<NPCSpawner>();
         if (spawner != null)
             spawner.ApplyDifficulty(difficulty);
@@ -183,5 +212,32 @@ public class GameManager : MonoBehaviour
         OnLivesChanged?.Invoke(Lives);
         OnStreakChanged?.Invoke(Streak, Multiplier);
         OnHighScoreChanged?.Invoke(HighScore);
+    }
+
+    private void Update()
+    {
+        if (State != GameState.Playing) return;
+
+        runTimeSeconds += Time.deltaTime;
+        UpdateNpcSpeedRamp(force: false);
+    }
+
+    private void UpdateNpcSpeedRamp(bool force)
+    {
+        int step = 0;
+        if (npcSpeedMultiplierEverySeconds > 0.0001f)
+            step = Mathf.FloorToInt(runTimeSeconds / npcSpeedMultiplierEverySeconds);
+
+        if (!force && step == lastNpcRampStep) return;
+        lastNpcRampStep = step;
+
+        float mult = Mathf.Max(0f, npcSpeedMultiplierStart + (step * npcSpeedMultiplierIncrease));
+        if (npcSpeedMultiplierMax > 0f)
+            mult = Mathf.Min(mult, npcSpeedMultiplierMax);
+
+        NpcSpeedMultiplier = mult;
+
+        foreach (var n in FindObjectsOfType<NPCController>())
+            n.SetMoveSpeedMultiplier(NpcSpeedMultiplier);
     }
 }

@@ -87,10 +87,10 @@ public class HUDView : MonoBehaviour
             livesText.text = $"LIVES: {lives}";
     }
 
-    private void OnStreakChanged(int streak, int multiplier)
+    private void OnStreakChanged(float streak, float multiplier)
     {
         if (multiplierText != null)
-            multiplierText.text = $"x{multiplier}";
+            multiplierText.text = $"x{multiplier:0.##}";
     }
 }
 
