@@ -12,11 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2fd40b483f71b749ace9f9b93b336aa, type: 3}
   m_Name: DifficultySettings
   m_EditorClassIdentifier: Assembly-CSharp::DifficultySettings
-  startLives: 3
+  startLives: 2
   playerMoveSpeed: 5
   slideSpeed: 14
   slideDuration: 0.25
   slideCooldown: 1
+  slideSfxName: Slide
+  slideHitSfxName: Crack
   npcCount: 8
   npcSpawnPadding: 0.5
   npcMoveSpeed: 3
@@ -48,3 +50,5 @@ MonoBehaviour:
   foulFlashColor: {r: 1, g: 0, b: 0, a: 1}
   foulFlashFadeSeconds: 0.25
   foulFreezeSeconds: 1
+  gameOverSfxName: GameOver
+  backgroundMusicName: BackgroundMusic
