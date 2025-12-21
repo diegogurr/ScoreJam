@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2fd40b483f71b749ace9f9b93b336aa, type: 3}
   m_Name: DifficultySettings
   m_EditorClassIdentifier: Assembly-CSharp::DifficultySettings
-  startLives: 2
+  startLives: 3
   playerMoveSpeed: 5
   slideSpeed: 14
   slideDuration: 0.25
@@ -33,6 +33,9 @@ MonoBehaviour:
   npcSpeedMultiplierMax: 0
   refereeViewDistance: 6
   refereeConeAngle: 90
+  refereeConeColorFullLives: {r: 1, g: 1, b: 1, a: 0.101960786}
+  refereeConeColorAfterFirstLoss: {r: 1, g: 1, b: 0, a: 0.101960786}
+  refereeConeColorAfterSecondLoss: {r: 1, g: 0, b: 0, a: 0.101960786}
   refereeBuffEverySeconds: 5
   refereeDistanceBuffPerStep: 0.01
   refereeAngleBuffPerStep: 0.01

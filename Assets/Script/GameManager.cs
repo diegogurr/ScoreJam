@@ -59,6 +59,11 @@ public class GameManager : MonoBehaviour
     // music (from difficulty)
     private string backgroundMusicName = "BackgroundMusic";
 
+    // referee cone colors (from difficulty)
+    private Color refereeConeColorFullLives = Color.white;
+    private Color refereeConeColorAfterFirstLoss = Color.yellow;
+    private Color refereeConeColorAfterSecondLoss = Color.red;
+
     // position reset
     private Vector2 playerResetPos;
     private Vector2 refereeResetPos;
@@ -333,6 +338,10 @@ public class GameManager : MonoBehaviour
             foulFreezeSeconds = 1f;
             gameOverSfxName = "GameOver";
 
+            refereeConeColorFullLives = Color.white;
+            refereeConeColorAfterFirstLoss = Color.yellow;
+            refereeConeColorAfterSecondLoss = Color.red;
+
             npcSpeedMultiplierStart = 1f;
             npcSpeedMultiplierIncrease = 0f;
             npcSpeedMultiplierEverySeconds = 9999f;
@@ -354,6 +363,10 @@ public class GameManager : MonoBehaviour
         foulFreezeSeconds = difficulty.foulFreezeSeconds;
         gameOverSfxName = difficulty.gameOverSfxName;
         backgroundMusicName = difficulty.backgroundMusicName;
+
+        refereeConeColorFullLives = difficulty.refereeConeColorFullLives;
+        refereeConeColorAfterFirstLoss = difficulty.refereeConeColorAfterFirstLoss;
+        refereeConeColorAfterSecondLoss = difficulty.refereeConeColorAfterSecondLoss;
 
         npcSpeedMultiplierStart = difficulty.npcSpeedMultiplierStart;
         npcSpeedMultiplierIncrease = difficulty.npcSpeedMultiplierIncrease;
@@ -382,6 +395,16 @@ public class GameManager : MonoBehaviour
         var spawner = FindObjectOfType<NPCSpawner>();
         if (spawner != null)
             spawner.ApplyDifficulty(difficulty);
+    }
+
+    public Color GetRefereeConeColorForLives(int lives)
+    {
+        int full = Mathf.Max(1, startLives);
+        int livesLost = Mathf.Max(0, full - Mathf.Max(0, lives));
+
+        if (livesLost <= 0) return refereeConeColorFullLives;
+        if (livesLost == 1) return refereeConeColorAfterFirstLoss;
+        return refereeConeColorAfterSecondLoss;
     }
 
     private void BroadcastAll()

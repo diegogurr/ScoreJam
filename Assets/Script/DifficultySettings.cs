@@ -38,6 +38,14 @@ public class DifficultySettings : ScriptableObject
     [Header("Referee")]
     [Min(0f)] public float refereeViewDistance = 6f;
     [Range(0f, 360f)] public float refereeConeAngle = 90f;
+
+    [Header("Referee Cone Colors (by lives)")]
+    [Tooltip("Cone color when you are at full starting lives (e.g. 3/3).")]
+    public Color refereeConeColorFullLives = Color.white;
+    [Tooltip("Cone color after losing 1 life (e.g. 2/3).")]
+    public Color refereeConeColorAfterFirstLoss = Color.yellow;
+    [Tooltip("Cone color after losing 2+ lives (e.g. 1/3 or less).")]
+    public Color refereeConeColorAfterSecondLoss = Color.red;
     
     [Header("Referee Ramp (over time)")]
     [Min(0.01f)] public float refereeBuffEverySeconds = 15f;
