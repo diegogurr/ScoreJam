@@ -6652,10 +6652,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 999fac7daf48173409335cbd5c9e5e79, type: 3}
     volume: 0.307
   - name: GameOver
-    clip: {fileID: 8300000, guid: 14e81d4ba81c1d6439e14dff6879b9c3, type: 3}
+    clip: {fileID: 8300000, guid: c3952ca55b3f07f45a4eeb01799ad91d, type: 3}
     volume: 0.307
   - name: BackgroundMusic
-    clip: {fileID: 8300000, guid: 35a8e5bc897ed3846928882b4f88f6e0, type: 3}
+    clip: {fileID: 8300000, guid: 701467c5544188a4284d6692f0864fa9, type: 3}
     volume: 0.18
 --- !u!4 &1050207314
 Transform:
