@@ -7,6 +7,9 @@ public class RefereeConeRenderer : MonoBehaviour
     [SerializeField] private RefereeController referee;
     [SerializeField] private LayerMask obstacleMask;
 
+    [Header("Rendering (2D Sorting)")]
+    [SerializeField] private int orderInLayer = 5;
+
     [Header("Mesh")]
     [SerializeField] private float meshResolution = 1f;
 
@@ -14,9 +17,22 @@ public class RefereeConeRenderer : MonoBehaviour
 
     private void Awake()
     {
+        ApplySorting();
         viewMesh = new Mesh();
         viewMesh.name = "Referee FOV Mesh";
         GetComponent<MeshFilter>().mesh = viewMesh;
+    }
+
+    private void OnValidate()
+    {
+        ApplySorting();
+    }
+
+    private void ApplySorting()
+    {
+        var mr = GetComponent<MeshRenderer>();
+        if (mr != null)
+            mr.sortingOrder = orderInLayer;
     }
 
     private void LateUpdate()
