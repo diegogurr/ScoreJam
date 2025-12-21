@@ -62,6 +62,12 @@ public class DifficultySettings : ScriptableObject
     public Color foulFlashColor = new Color(1f, 0f, 0f, 0.35f);
     [Min(0.01f)] public float foulFlashFadeSeconds = 0.25f;
     [Min(0.01f)] public float foulFreezeSeconds = 1f;
+
+    [Header("Game Over FX")]
+    public string gameOverSfxName = "GameOver";
+
+    [Header("Music")]
+    public string backgroundMusicName = "BackgroundMusic";
 }
 
 

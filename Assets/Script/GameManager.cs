@@ -50,6 +50,15 @@ public class GameManager : MonoBehaviour
     private float foulFreezeSeconds = 1f;
     private bool foulSequenceRunning;
 
+    // Used to restore timeScale when exiting temporary freezes (e.g. power-up choice).
+    private float savedTimeScale = 1f;
+
+    // game over fx (from difficulty)
+    private string gameOverSfxName = "GameOver";
+
+    // music (from difficulty)
+    private string backgroundMusicName = "BackgroundMusic";
+
     // position reset
     private Vector2 playerResetPos;
     private Vector2 refereeResetPos;
@@ -100,9 +109,12 @@ public class GameManager : MonoBehaviour
 
     public void ToMenu()
     {
+        // Safety: ensure the game isn't left frozen when going back to menu.
+        Time.timeScale = 1f;
         State = GameState.Menu;
         OnMenuOpened?.Invoke();
         ResetRunValues();
+        EnsureBackgroundMusic();
     }
 
     public void StartRun()
@@ -113,12 +125,24 @@ public class GameManager : MonoBehaviour
         State = GameState.Playing;
         OnRunStarted?.Invoke();
         BroadcastAll();
+        EnsureBackgroundMusic();
     }
 
     public void GameOver()
     {
         if (State == GameState.GameOver) return;
+
+        // Safety: ensure the game isn't left frozen when entering game over.
+        Time.timeScale = 1f;
         State = GameState.GameOver;
+
+        // Stop background music while showing leaderboard / game over screen.
+        if (AudioManager.instance != null)
+            AudioManager.instance.StopMusic();
+
+        if (!string.IsNullOrWhiteSpace(gameOverSfxName) && AudioManager.instance != null)
+            AudioManager.instance.PlaySoundSFXWithoutPitch(gameOverSfxName);
+
         OnRunEnded?.Invoke();
         leaderboardManager.UploadScore();
         LeaderboardCreator.ResetPlayer();
@@ -215,6 +239,9 @@ public class GameManager : MonoBehaviour
         RefereeConeAngleMult = 1f;
         RefereeRotationSpeedMult = 1f;
 
+        // Important: push the reset modifiers to runtime objects.
+        // Otherwise, Player/NPC/Referee/Slide may keep the previous run's power-up multipliers.
+        ApplyRuntimeModifiersToScene();
     }
     public void ApplyPowerUp(PowerUpEffect pu)
     {
@@ -252,11 +279,41 @@ public class GameManager : MonoBehaviour
     {
         if (State != GameState.Playing) return;
         State = GameState.PowerUpChoice;
+
+        // Freeze gameplay while the choice UI is open.
+        savedTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+
+        // Stop any ongoing slide and lock player movement to avoid drift while frozen.
+        foreach (var s in FindObjectsOfType<SlideTackleController>())
+            s.CancelSlideAndStop();
+
+        var p = FindFirstObjectByType<PlayerController>();
+        if (p != null)
+        {
+            p.MovementLocked = true;
+            p.Stop();
+        }
+
+        // Extra safety: stop NPC velocities so nothing is moving when we resume.
+        foreach (var n in FindObjectsOfType<NPCController>())
+            n.StopMotion();
     }
 
     public void ExitPowerUpChoice()
     {
         if (State != GameState.PowerUpChoice) return;
+
+        // Resume gameplay.
+        Time.timeScale = savedTimeScale <= 0f ? 1f : savedTimeScale;
+
+        var p = FindFirstObjectByType<PlayerController>();
+        if (p != null)
+        {
+            p.MovementLocked = false;
+            p.Stop();
+        }
+
         State = GameState.Playing;
     }
 
@@ -277,6 +334,7 @@ public class GameManager : MonoBehaviour
             foulFlashColor = new Color(1f, 0f, 0f, 0.35f);
             foulFlashFadeSeconds = 0.25f;
             foulFreezeSeconds = 1f;
+            gameOverSfxName = "GameOver";
 
             npcSpeedMultiplierStart = 1f;
             npcSpeedMultiplierIncrease = 0f;
@@ -297,6 +355,8 @@ public class GameManager : MonoBehaviour
         foulFlashColor = difficulty.foulFlashColor;
         foulFlashFadeSeconds = difficulty.foulFlashFadeSeconds;
         foulFreezeSeconds = difficulty.foulFreezeSeconds;
+        gameOverSfxName = difficulty.gameOverSfxName;
+        backgroundMusicName = difficulty.backgroundMusicName;
 
         npcSpeedMultiplierStart = difficulty.npcSpeedMultiplierStart;
         npcSpeedMultiplierIncrease = difficulty.npcSpeedMultiplierIncrease;
@@ -431,6 +491,13 @@ public class GameManager : MonoBehaviour
             State = GameState.Playing;
 
         foulSequenceRunning = false;
+    }
+
+    private void EnsureBackgroundMusic()
+    {
+        if (AudioManager.instance == null) return;
+        if (string.IsNullOrWhiteSpace(backgroundMusicName)) return;
+        AudioManager.instance.PlayMusic(backgroundMusicName);
     }
 
     private void ResetPositionsAfterFoul()

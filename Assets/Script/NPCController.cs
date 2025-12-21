@@ -90,12 +90,24 @@ public class NPCController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (GameManager.I != null && GameManager.I.State != GameState.Playing)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         if (!IsActive) return;
 
         Vector2 dir = (target - (Vector2)transform.position).normalized;
         float speed = moveSpeed * moveSpeedMultiplier;
         Vector2 desired = dir * speed;
         rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, desired, 1f - Mathf.Exp(-steer * Time.fixedDeltaTime));
+    }
+
+    public void StopMotion()
+    {
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
     }
 
     public void OnHitBySlide()

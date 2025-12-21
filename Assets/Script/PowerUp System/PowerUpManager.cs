@@ -19,14 +19,42 @@ public class PowerUpManager : MonoBehaviour
 
     private void Start()
     {
-        nextScore = firstAtScore;
-        GameManager.I.OnScoreChanged += OnScoreChanged;
+        ResetPowerUpState();
+
+        if (GameManager.I != null)
+        {
+            GameManager.I.OnScoreChanged += OnScoreChanged;
+            GameManager.I.OnRunStarted += ResetPowerUpState;
+            GameManager.I.OnMenuOpened += ResetPowerUpState;
+            GameManager.I.OnRunEnded += OnRunEnded;
+        }
     }
 
     private void OnDestroy()
     {
         if (GameManager.I != null)
+        {
             GameManager.I.OnScoreChanged -= OnScoreChanged;
+            GameManager.I.OnRunStarted -= ResetPowerUpState;
+            GameManager.I.OnMenuOpened -= ResetPowerUpState;
+            GameManager.I.OnRunEnded -= OnRunEnded;
+        }
+    }
+
+    private void ResetPowerUpState()
+    {
+        nextScore = firstAtScore;
+        armed = true;
+        if (popup != null)
+            popup.Hide();
+    }
+
+    private void OnRunEnded()
+    {
+        // Safety: if the popup was open when the run ended, make sure it's hidden.
+        if (popup != null)
+            popup.Hide();
+        armed = true;
     }
 
     private void OnScoreChanged(int score)

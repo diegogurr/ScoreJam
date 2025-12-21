@@ -31,6 +31,8 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
+        DontDestroyOnLoad(gameObject);
+
         sfxSource = gameObject.AddComponent<AudioSource>();
         loopSource = gameObject.AddComponent<AudioSource>();
         musicSource = gameObject.AddComponent<AudioSource>();
@@ -52,11 +54,20 @@ public class AudioManager : MonoBehaviour
     {
         if (soundDictionary.ContainsKey(soundName))
         {
-            if (musicSource.clip == soundDictionary[soundName].clip)
-                return; // Se la traccia è già in riproduzione, non cambiarla
+            Sound sound = soundDictionary[soundName];
 
-            musicSource.clip = soundDictionary[soundName].clip;
-            musicSource.volume = soundDictionary[soundName].volume;
+            // If the requested track is already assigned, ensure it's actually playing.
+            // (E.g. GameOver stops music, then we "re-play" the same track on Retry/Menu.)
+            if (musicSource.clip == sound.clip)
+            {
+                musicSource.volume = sound.volume;
+                if (!musicSource.isPlaying)
+                    musicSource.Play();
+                return;
+            }
+
+            musicSource.clip = sound.clip;
+            musicSource.volume = sound.volume;
             musicSource.Play();
         }
         else

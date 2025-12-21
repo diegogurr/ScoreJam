@@ -36,6 +36,12 @@ public class PlayerController : MonoBehaviour
     // === INPUT SYSTEM CALLBACK ===
     public void Move(InputAction.CallbackContext context)
     {
+        if (GameManager.I != null && GameManager.I.State != GameState.Playing)
+        {
+            MoveInput = Vector2.zero;
+            return;
+        }
+
         MoveInput = context.ReadValue<Vector2>();
 
         if (MoveInput.sqrMagnitude > 1f)
@@ -47,6 +53,12 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (GameManager.I != null && GameManager.I.State != GameState.Playing)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         if (MovementLocked)
             return;
 
