@@ -63,6 +63,13 @@ public class PlayerController : MonoBehaviour
     {
         rb.linearVelocity = Vector2.zero;
     }
+
+    public void ResetPosition(Vector2 worldPos)
+    {
+        MovementLocked = false;
+        rb.linearVelocity = Vector2.zero;
+        transform.position = worldPos;
+    }
     private void LateUpdate()
     {
         if (FacingDir.sqrMagnitude < 0.001f) return;

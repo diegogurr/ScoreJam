@@ -2,6 +2,7 @@ using System;
 using Dan.Main;
 using TMPro;
 using UnityEngine;
+using System.Collections;
 
 public enum GameState { Menu, Playing, PowerUpChoice, GameOver, Paused }
 
@@ -28,6 +29,7 @@ public class GameManager : MonoBehaviour
     public event Action<int> OnLivesChanged;
     public event Action<float, float> OnStreakChanged;
     public event Action<int> OnHighScoreChanged;
+    public event Action<Color, float> OnFoulFx;
 
     private const string HighScoreKey = "ScoreJam.HighScore";
     private int lastRefereeBuffStep = -1;
@@ -39,6 +41,19 @@ public class GameManager : MonoBehaviour
     private float streakIncreaseAmount;
     private float startingStreakValue;
     private int successesTowardNextStreak;
+
+    // foul fx (from difficulty)
+    private string foulSfxName = "Whistle";
+    private bool foulFlashEnabled = true;
+    private Color foulFlashColor = new Color(1f, 0f, 0f, 0.35f);
+    private float foulFlashFadeSeconds = 0.25f;
+    private float foulFreezeSeconds = 1f;
+    private bool foulSequenceRunning;
+
+    // position reset
+    private Vector2 playerResetPos;
+    private Vector2 refereeResetPos;
+    private Vector2[] npcResetPositions = Array.Empty<Vector2>();
 
     // npc speed ramp (from difficulty)
     public float NpcSpeedMultiplier { get; private set; } = 1f;
@@ -94,6 +109,7 @@ public class GameManager : MonoBehaviour
     {
         ApplyDifficultyIfAny();
         ResetRunValues();
+        CacheResetPositions();
         State = GameState.Playing;
         OnRunStarted?.Invoke();
         BroadcastAll();
@@ -154,9 +170,21 @@ public class GameManager : MonoBehaviour
 
     public void RegisterFoul()
     {
+        if (foulSequenceRunning) return;
+
+        // FX first (so even game-over foul still plays feedback)
+        if (!string.IsNullOrWhiteSpace(foulSfxName) && AudioManager.instance != null)
+            AudioManager.instance.PlaySoundSFXWithoutPitch(foulSfxName);
+
+        if (foulFlashEnabled)
+            OnFoulFx?.Invoke(foulFlashColor, Mathf.Max(0.01f, foulFlashFadeSeconds));
+
         successesTowardNextStreak = 0;
         SetStreak(startingStreakValue);
         LoseLife();
+
+        if (State != GameState.GameOver)
+            StartCoroutine(FoulSequence());
     }
 
     public void LoseLife()
@@ -244,6 +272,12 @@ public class GameManager : MonoBehaviour
             streakIncreaseAmount = 1f;
             startingStreakValue = 1f;
 
+            foulSfxName = "Whistle";
+            foulFlashEnabled = true;
+            foulFlashColor = new Color(1f, 0f, 0f, 0.35f);
+            foulFlashFadeSeconds = 0.25f;
+            foulFreezeSeconds = 1f;
+
             npcSpeedMultiplierStart = 1f;
             npcSpeedMultiplierIncrease = 0f;
             npcSpeedMultiplierEverySeconds = 9999f;
@@ -257,6 +291,12 @@ public class GameManager : MonoBehaviour
         streakIncreaseEverySuccesses = difficulty.streakIncreaseEverySuccesses;
         streakIncreaseAmount = difficulty.streakIncreaseAmount;
         startingStreakValue = difficulty.startingStreakValue;
+
+        foulSfxName = difficulty.foulSfxName;
+        foulFlashEnabled = difficulty.foulFlashEnabled;
+        foulFlashColor = difficulty.foulFlashColor;
+        foulFlashFadeSeconds = difficulty.foulFlashFadeSeconds;
+        foulFreezeSeconds = difficulty.foulFreezeSeconds;
 
         npcSpeedMultiplierStart = difficulty.npcSpeedMultiplierStart;
         npcSpeedMultiplierIncrease = difficulty.npcSpeedMultiplierIncrease;
@@ -350,6 +390,68 @@ public class GameManager : MonoBehaviour
 
         foreach (var r in FindObjectsOfType<RefereeController>())
             r.ApplyBuff(distMult, angleMult, rotMult);
+    }
+
+    private void CacheResetPositions()
+    {
+        // Cache current positions as the "restart after foul" locations.
+        var p = FindFirstObjectByType<PlayerController>();
+        if (p != null) playerResetPos = p.transform.position;
+
+        var r = FindFirstObjectByType<RefereeController>();
+        if (r != null) refereeResetPos = r.transform.position;
+
+        var npcs = FindObjectsOfType<NPCController>();
+        npcResetPositions = new Vector2[npcs.Length];
+        for (int i = 0; i < npcs.Length; i++)
+            npcResetPositions[i] = npcs[i].transform.position;
+    }
+
+    private IEnumerator FoulSequence()
+    {
+        foulSequenceRunning = true;
+
+        // Freeze gameplay
+        State = GameState.Paused;
+        Time.timeScale = 0f;
+
+        // Stop any ongoing slide to avoid resuming mid-slide
+        foreach (var s in FindObjectsOfType<SlideTackleController>())
+            s.CancelSlideAndStop();
+
+        // Wait in realtime
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.01f, foulFreezeSeconds));
+
+        // Reset positions (keep progression/score/etc.)
+        ResetPositionsAfterFoul();
+
+        // Resume
+        Time.timeScale = 1f;
+        if (State != GameState.GameOver)
+            State = GameState.Playing;
+
+        foulSequenceRunning = false;
+    }
+
+    private void ResetPositionsAfterFoul()
+    {
+        // Player
+        var p = FindFirstObjectByType<PlayerController>();
+        if (p != null)
+            p.ResetPosition(playerResetPos);
+
+        // Referee
+        var r = FindFirstObjectByType<RefereeController>();
+        if (r != null)
+            r.ResetPosition(refereeResetPos);
+
+        // NPCs
+        var npcs = FindObjectsOfType<NPCController>();
+        for (int i = 0; i < npcs.Length; i++)
+        {
+            Vector2 pos = (i < npcResetPositions.Length) ? npcResetPositions[i] : (Vector2)npcs[i].transform.position;
+            npcs[i].ForceResetPosition(pos);
+        }
     }
 
     private string GenerateRandomUsername()

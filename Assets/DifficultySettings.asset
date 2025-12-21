@@ -43,3 +43,8 @@ MonoBehaviour:
   streakIncreaseEverySuccesses: 5
   streakIncreaseAmount: 0.5
   startingStreakValue: 1
+  foulSfxName: Whistle
+  foulFlashEnabled: 1
+  foulFlashColor: {r: 1, g: 0, b: 0, a: 1}
+  foulFlashFadeSeconds: 0.25
+  foulFreezeSeconds: 1

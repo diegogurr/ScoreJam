@@ -64,6 +64,7 @@ public class SlideTackleController : MonoBehaviour
     public void OnSlide(InputAction.CallbackContext context)
     {
         if (!context.performed) return;
+        if (GameManager.I != null && GameManager.I.State != GameState.Playing) return;
         if (cooldownTimer > 0 || isSliding) return;
 
         StartSlide();
@@ -97,6 +98,14 @@ public class SlideTackleController : MonoBehaviour
             if (isSliding) return 0f;
             return Mathf.Clamp01(1f - (cooldownTimer / slideCooldown));
         }
+    }
+
+    public void CancelSlideAndStop()
+    {
+        isSliding = false;
+        slideTimer = 0f;
+        player.MovementLocked = false;
+        player.Stop();
     }
     private void OnTriggerEnter2D(Collider2D other)
     {

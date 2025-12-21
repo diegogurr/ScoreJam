@@ -53,6 +53,13 @@ public class DifficultySettings : ScriptableObject
     [Min(1)] public int streakIncreaseEverySuccesses = 3;
     [Min(0f)] public float streakIncreaseAmount = 1f; // X
     [Min(0f)] public float startingStreakValue = 1f;
+
+    [Header("Foul FX")]
+    public string foulSfxName = "Whistle";
+    public bool foulFlashEnabled = true;
+    public Color foulFlashColor = new Color(1f, 0f, 0f, 0.35f);
+    [Min(0.01f)] public float foulFlashFadeSeconds = 0.25f;
+    [Min(0.01f)] public float foulFreezeSeconds = 1f;
 }
 
 

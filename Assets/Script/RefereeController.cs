@@ -23,6 +23,13 @@ public class RefereeController : MonoBehaviour
     private float currentAngle;
     private Vector2 forward;
 
+    public void ResetPosition(Vector2 worldPos)
+    {
+        transform.position = worldPos;
+        currentAngle = 0f;
+        forward = Vector2.right;
+    }
+
     public void ApplyDifficulty(DifficultySettings settings)
     {
         baseViewDistance = settings.refereeViewDistance;

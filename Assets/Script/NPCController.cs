@@ -110,6 +110,20 @@ public class NPCController : MonoBehaviour
         if (col) col.enabled = false;
     }
 
+    public void ForceResetPosition(Vector2 worldPos)
+    {
+        // Bring back NPC if it was "killed" by slide
+        IsActive = true;
+        respawnTimer = 0f;
+
+        if (sr) sr.enabled = true;
+        if (col) col.enabled = true;
+
+        rb.linearVelocity = Vector2.zero;
+        transform.position = worldPos;
+        PickNewTarget();
+    }
+
     private void Respawn()
     {
         IsActive = true;
