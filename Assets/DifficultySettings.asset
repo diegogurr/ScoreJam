@@ -33,14 +33,11 @@ MonoBehaviour:
   npcSpeedMultiplierMax: 0
   refereeViewDistance: 6
   refereeConeAngle: 90
-  refereeRotationSpeed: 90
   refereeBuffEverySeconds: 5
   refereeDistanceBuffPerStep: 0.01
   refereeAngleBuffPerStep: 0.01
-  refereeRotationBuffPerStep: 0.01
   refereeMaxDistanceMultiplier: 3
   refereeMaxAngleMultiplier: 3
-  refereeMaxRotationMultiplier: 3
   pointsPerSuccess: 10
   streakIncreaseEverySuccesses: 5
   streakIncreaseAmount: 0.5

@@ -27,16 +27,25 @@ public class RefereeConeRenderer : MonoBehaviour
             return;
         }
 
+        if (referee != null)
+            transform.position = referee.transform.position;
+
         DrawFieldOfView();
     }
 
     private void DrawFieldOfView()
     {
+        if (referee == null)
+        {
+            viewMesh.Clear();
+            return;
+        }
+
         float viewRadius = referee.GetViewDistance();
         float viewAngle = referee.GetConeAngle();
         Vector2 forward = referee.GetForward();
 
-        int rayCount = Mathf.RoundToInt(viewAngle * meshResolution);
+        int rayCount = Mathf.Max(1, Mathf.RoundToInt(viewAngle * meshResolution));
         float stepAngleSize = viewAngle / rayCount;
 
         Vector3[] vertices = new Vector3[rayCount + 2];
@@ -44,15 +53,18 @@ public class RefereeConeRenderer : MonoBehaviour
 
         vertices[0] = Vector3.zero;
 
+        Vector2 origin = referee.transform.position;
+
         for (int i = 0; i <= rayCount; i++)
         {
             float angle = -viewAngle / 2 + stepAngleSize * i;
-            Vector2 dir = Quaternion.Euler(0, 0, angle) * forward;
-
-            RaycastHit2D hit = Physics2D.Raycast(transform.position, dir, viewRadius, obstacleMask);
+            Vector2 dir = Quaternion.Euler(0, 0, angle) * forward; // world-space direction
+            RaycastHit2D hit = Physics2D.Raycast(origin, dir, viewRadius, obstacleMask);
 
             float dst = hit ? hit.distance : viewRadius;
-            vertices[i + 1] = (Vector3)(dir * dst);
+            // Convert to local-space so the mesh still renders correctly even if this object is rotated.
+            Vector3 localDir = transform.InverseTransformDirection(dir);
+            vertices[i + 1] = localDir * dst;
 
             if (i < rayCount)
             {

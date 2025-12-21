@@ -5,54 +5,60 @@ public class RefereeController : MonoBehaviour
     // BASE (da difficulty)
     private float baseViewDistance;
     private float baseConeAngle;
-    private float baseRotationSpeed;
 
     // VALORI ATTIVI
     private float viewDistance;
     private float coneAngle;
-    private float rotationSpeed;
     
-    private float runtimeDistMult = 1f, runtimeAngleMult = 1f, runtimeRotMult = 1f;
+    private float runtimeDistMult = 1f, runtimeAngleMult = 1f;
 
 // ramp multipliers (calcolati dal GameManager nel tempo)
-    private float rampDistMult = 1f, rampAngleMult = 1f, rampRotMult = 1f;
+    private float rampDistMult = 1f, rampAngleMult = 1f;
     public float GetViewDistance() => viewDistance;
     public float GetConeAngle() => coneAngle;
     public Vector2 GetForward() => forward;
 
-    private float currentAngle;
     private Vector2 forward;
+    private Rigidbody2D rb;
+
+    [Header("Facing / Cone Direction")]
+    [Tooltip("If enabled (and a Rigidbody2D exists), the cone will point in the direction the referee is moving.")]
+    [SerializeField] private bool forwardFromVelocity = true;
+    [Tooltip("Minimum speed (world units/sec) required to update forward from velocity (prevents jitter when nearly still).")]
+    [SerializeField] private float forwardMinSpeed = 0.05f;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        forward = transform.right;
+    }
 
     public void ResetPosition(Vector2 worldPos)
     {
         transform.position = worldPos;
-        currentAngle = 0f;
-        forward = Vector2.right;
+        forward = transform.right;
     }
 
     public void ApplyDifficulty(DifficultySettings settings)
     {
         baseViewDistance = settings.refereeViewDistance;
         baseConeAngle = settings.refereeConeAngle;
-        baseRotationSpeed = settings.refereeRotationSpeed;
 
         // reset buff
-        ApplyBuff(baseViewDistance, baseConeAngle,baseRotationSpeed );
+        ApplyBuff(baseViewDistance, baseConeAngle);
     }
 
-    public void ApplyBuff(float distanceMult, float angleMult, float rotationMult)
+    public void ApplyBuff(float distanceMult, float angleMult)
     {
         rampDistMult = distanceMult;
         rampAngleMult = angleMult;
-        rampRotMult = rotationMult;
         ApplyFinal();
     }
 
-    public void ApplyRuntimeModifiers(float distMult, float angleMult, float rotMult)
+    public void ApplyRuntimeModifiers(float distMult, float angleMult)
     {
         runtimeDistMult = distMult;
         runtimeAngleMult = angleMult;
-        runtimeRotMult = rotMult;
         ApplyFinal();
     }
 
@@ -60,18 +66,25 @@ public class RefereeController : MonoBehaviour
     {
         viewDistance = baseViewDistance * rampDistMult * runtimeDistMult;
         coneAngle = baseConeAngle * rampAngleMult * runtimeAngleMult;
-        rotationSpeed = baseRotationSpeed * rampRotMult * runtimeRotMult;
     }
 
     private void Update()
     {
         if (GameManager.I.State != GameState.Playing) return;
 
-        currentAngle += rotationSpeed * Time.deltaTime;
-        forward = new Vector2(
-            Mathf.Cos(currentAngle * Mathf.Deg2Rad),
-            Mathf.Sin(currentAngle * Mathf.Deg2Rad)
-        );
+        // Forward = movement direction (requested behavior).
+        if (forwardFromVelocity && rb != null)
+        {
+            Vector2 v = rb.linearVelocity;
+            if (v.sqrMagnitude >= forwardMinSpeed * forwardMinSpeed)
+                forward = v.normalized;
+            // else: keep last forward (so the cone doesn't snap when stopping)
+        }
+        else
+        {
+            // Fallback: forward follows the object's rotation.
+            forward = transform.right;
+        }
     }
 
     public bool IsPlayerSeen(Vector2 playerPos)

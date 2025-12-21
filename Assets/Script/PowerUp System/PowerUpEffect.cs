@@ -7,8 +7,7 @@ public enum PowerUpKind
     NpcSpeedMult,            // <1 debuff npc
     NpcScaleMult,            // >1 “npc size +”
     RefereeViewDistanceMult, // <1 debuff referee
-    RefereeConeAngleMult,    // <1 debuff referee
-    RefereeRotationSpeedMult // <1 debuff referee
+    RefereeConeAngleMult     // <1 debuff referee
 }
 
 [CreateAssetMenu(menuName = "ScoreJam/PowerUp Effect", fileName = "PU_")]

@@ -23,6 +23,16 @@ public class NPCController : MonoBehaviour
     private float respawnTimer;
     private SpriteRenderer sr;
     private Collider2D col;
+    private Renderer[] cachedRenderers;
+    private Collider2D[] cachedColliders;
+
+    [Header("Facing / Direction")]
+    [SerializeField] private bool rotateToMovement = true;
+    [Tooltip("Minimum movement speed (world units/sec) required to update facing.")]
+    [SerializeField] private float rotateMinSpeed = 0.05f;
+    [Tooltip("Angle offset applied after computing Atan2(dir.y, dir.x). Use -90 if your sprite faces 'up' by default.")]
+    [SerializeField] private float facingAngleOffset = -90f;
+    private Transform facingVisual;
 
     private void Awake()
     {
@@ -32,6 +42,9 @@ public class NPCController : MonoBehaviour
 
         sr = GetComponentInChildren<SpriteRenderer>();
         col = GetComponent<Collider2D>();
+        cachedRenderers = GetComponentsInChildren<Renderer>(includeInactive: true);
+        cachedColliders = GetComponentsInChildren<Collider2D>(includeInactive: true);
+        facingVisual = sr != null ? sr.transform : transform;
 
         baseScale = transform.localScale;
 
@@ -102,6 +115,8 @@ public class NPCController : MonoBehaviour
         float speed = moveSpeed * moveSpeedMultiplier;
         Vector2 desired = dir * speed;
         rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, desired, 1f - Mathf.Exp(-steer * Time.fixedDeltaTime));
+
+        UpdateFacingFromVelocity(rb.linearVelocity);
     }
 
     public void StopMotion()
@@ -118,8 +133,7 @@ public class NPCController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         respawnTimer = respawnDelay + Random.Range(0f, respawnRandomBonus);
 
-        if (sr) sr.enabled = false;
-        if (col) col.enabled = false;
+        SetSelfAndChildrenEnabled(false);
     }
 
     public void ForceResetPosition(Vector2 worldPos)
@@ -128,8 +142,7 @@ public class NPCController : MonoBehaviour
         IsActive = true;
         respawnTimer = 0f;
 
-        if (sr) sr.enabled = true;
-        if (col) col.enabled = true;
+        SetSelfAndChildrenEnabled(true);
 
         rb.linearVelocity = Vector2.zero;
         transform.position = worldPos;
@@ -141,8 +154,7 @@ public class NPCController : MonoBehaviour
         IsActive = true;
         PickNewTarget();
 
-        if (sr) sr.enabled = true;
-        if (col) col.enabled = true;
+        SetSelfAndChildrenEnabled(true);
     }
 
     private void PickNewTarget()
@@ -162,6 +174,42 @@ public class NPCController : MonoBehaviour
         candidate.y = Mathf.Clamp(candidate.y, b.min.y, b.max.y);
 
         target = candidate;
+    }
+
+    private void SetSelfAndChildrenEnabled(bool enabled)
+    {
+        // Disabling only the first SpriteRenderer was leaving other child visuals/colliders alive.
+        // We cache these arrays in Awake so this stays cheap at runtime.
+        if (cachedRenderers != null)
+        {
+            for (int i = 0; i < cachedRenderers.Length; i++)
+            {
+                var r = cachedRenderers[i];
+                if (r == null) continue;
+                r.enabled = enabled;
+            }
+        }
+
+        if (cachedColliders != null)
+        {
+            for (int i = 0; i < cachedColliders.Length; i++)
+            {
+                var c = cachedColliders[i];
+                if (c == null) continue;
+                c.enabled = enabled;
+            }
+        }
+    }
+
+    private void UpdateFacingFromVelocity(Vector2 velocity)
+    {
+        if (!rotateToMovement || facingVisual == null) return;
+
+        if (velocity.sqrMagnitude < rotateMinSpeed * rotateMinSpeed)
+            return;
+
+        float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
+        facingVisual.rotation = Quaternion.Euler(0f, 0f, angle + facingAngleOffset);
     }
 
 }

@@ -82,7 +82,6 @@ public class GameManager : MonoBehaviour
 
     public float RefereeViewDistanceMult { get; private set; } = 1f;
     public float RefereeConeAngleMult { get; private set; } = 1f;
-    public float RefereeRotationSpeedMult { get; private set; } = 1f;
 
     private void Awake()
     {
@@ -237,7 +236,6 @@ public class GameManager : MonoBehaviour
         NpcScaleMult = 1f;
         RefereeViewDistanceMult = 1f;
         RefereeConeAngleMult = 1f;
-        RefereeRotationSpeedMult = 1f;
 
         // Important: push the reset modifiers to runtime objects.
         // Otherwise, Player/NPC/Referee/Slide may keep the previous run's power-up multipliers.
@@ -255,7 +253,6 @@ public class GameManager : MonoBehaviour
             case PowerUpKind.NpcScaleMult:            NpcScaleMult *= pu.multiplier; break;
             case PowerUpKind.RefereeViewDistanceMult: RefereeViewDistanceMult *= pu.multiplier; break;
             case PowerUpKind.RefereeConeAngleMult:    RefereeConeAngleMult *= pu.multiplier; break;
-            case PowerUpKind.RefereeRotationSpeedMult:RefereeRotationSpeedMult *= pu.multiplier; break;
         }
 
         // Applica subito ai runtime objects
@@ -273,7 +270,7 @@ public class GameManager : MonoBehaviour
             n.ApplyRuntimeModifiers(NpcSpeedMult, NpcScaleMult);
 
         foreach (var r in FindObjectsOfType<RefereeController>())
-            r.ApplyRuntimeModifiers(RefereeViewDistanceMult, RefereeConeAngleMult, RefereeRotationSpeedMult);
+            r.ApplyRuntimeModifiers(RefereeViewDistanceMult, RefereeConeAngleMult);
     }
     public void EnterPowerUpChoice()
     {
@@ -443,13 +440,8 @@ public class GameManager : MonoBehaviour
             difficulty.refereeMaxAngleMultiplier
         );
 
-        float rotMult = Mathf.Min(
-            1f + step * difficulty.refereeRotationBuffPerStep,
-            difficulty.refereeMaxRotationMultiplier
-        );
-
         foreach (var r in FindObjectsOfType<RefereeController>())
-            r.ApplyBuff(distMult, angleMult, rotMult);
+            r.ApplyBuff(distMult, angleMult);
     }
 
     private void CacheResetPositions()
