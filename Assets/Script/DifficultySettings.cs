@@ -13,6 +13,8 @@ public class DifficultySettings : ScriptableObject
     [Min(0f)] public float slideSpeed = 14f;
     [Min(0f)] public float slideDuration = 0.25f;
     [Min(0f)] public float slideCooldown = 0.45f;
+    public string slideSfxName = "Slide";
+    public string slideHitSfxName = "Crack";
 
     [Header("NPC Spawn")]
     [Min(0)] public int npcCount = 4;

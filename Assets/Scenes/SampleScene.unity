@@ -245,7 +245,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &59162506
@@ -2817,7 +2817,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1000, y: 400}
+  m_SizeDelta: {x: 1500, y: 600}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &475235052
 MonoBehaviour:
@@ -3858,7 +3858,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &547661110
@@ -6565,8 +6565,14 @@ MonoBehaviour:
   maxPitch: 1.2
   sounds:
   - name: Whistle
-    clip: {fileID: 8300000, guid: 250cb739a3dbf974da225c82c8277b39, type: 3}
+    clip: {fileID: 8300000, guid: 909fe6a0f11598d4480a9c120d76a0b6, type: 3}
     volume: 0.101
+  - name: Slide
+    clip: {fileID: 8300000, guid: d4144528aacb17144a6c44a0a63f998c, type: 3}
+    volume: 0.307
+  - name: Crack
+    clip: {fileID: 8300000, guid: 999fac7daf48173409335cbd5c9e5e79, type: 3}
+    volume: 0.307
 --- !u!4 &1050207314
 Transform:
   m_ObjectHideFlags: 0
@@ -8504,7 +8510,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &1378966012
@@ -10471,7 +10477,7 @@ MonoBehaviour:
   m_text: POWER UP
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b7ba93b69b3a79746a515841344446f2, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: -448591178406572827, guid: b7ba93b69b3a79746a515841344446f2, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -11894,7 +11900,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &2001841438

@@ -9,6 +9,8 @@ public class SlideTackleController : MonoBehaviour
     private float slideDuration;
     private float slideCooldown;
     private float baseSlideCooldown;
+    private string slideSfxName = "Slide";
+    private string slideHitSfxName = "Crack";
 
     private PlayerController player;
     private float slideTimer;
@@ -30,6 +32,8 @@ public class SlideTackleController : MonoBehaviour
 
         slideSpeed = settings.slideSpeed;
         slideDuration = settings.slideDuration;
+        slideSfxName = settings.slideSfxName;
+        slideHitSfxName = settings.slideHitSfxName;
     }
 
     public void ApplyRuntimeModifiers(float cooldownMult)
@@ -76,6 +80,9 @@ public class SlideTackleController : MonoBehaviour
         slideTimer = slideDuration;
         cooldownTimer = slideCooldown;
 
+        if (!string.IsNullOrWhiteSpace(slideSfxName) && AudioManager.instance != null)
+            AudioManager.instance.PlaySoundSFXWithoutPitch(slideSfxName);
+
         slideDir = player.FacingDir.sqrMagnitude > 0.01f
             ? player.FacingDir.normalized
             : Vector2.right;
@@ -115,6 +122,10 @@ public class SlideTackleController : MonoBehaviour
         if (npc == null || !npc.IsActive) return;
 
         npc.OnHitBySlide();
+
+        if (!string.IsNullOrWhiteSpace(slideHitSfxName) && AudioManager.instance != null)
+            AudioManager.instance.PlaySoundSFXWithoutPitch(slideHitSfxName);
+
         OnSlideHit?.Invoke(npc);
     }
 
