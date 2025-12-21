@@ -48,6 +48,17 @@ public class GameManager : MonoBehaviour
     private float npcSpeedMultiplierMax = 0f; // 0 = no max
     private float runTimeSeconds;
     private int lastNpcRampStep = -1;
+    
+    [Header("PowerUp Runtime Modifiers")]
+    public float PlayerMoveSpeedMult { get; private set; } = 1f;
+    public float SlideCooldownMult { get; private set; } = 1f;
+
+    public float NpcSpeedMult { get; private set; } = 1f;
+    public float NpcScaleMult { get; private set; } = 1f;
+
+    public float RefereeViewDistanceMult { get; private set; } = 1f;
+    public float RefereeConeAngleMult { get; private set; } = 1f;
+    public float RefereeRotationSpeedMult { get; private set; } = 1f;
 
     private void Awake()
     {
@@ -114,6 +125,7 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt(HighScoreKey, HighScore);
             OnHighScoreChanged?.Invoke(HighScore);
         }
+        
     }
 
     public void SetStreak(float streak)
@@ -166,6 +178,58 @@ public class GameManager : MonoBehaviour
         runTimeSeconds = 0f;
         lastNpcRampStep = -1;
         UpdateNpcSpeedRamp(force: true);
+        
+        PlayerMoveSpeedMult = 1f;
+        SlideCooldownMult = 1f;
+        NpcSpeedMult = 1f;
+        NpcScaleMult = 1f;
+        RefereeViewDistanceMult = 1f;
+        RefereeConeAngleMult = 1f;
+        RefereeRotationSpeedMult = 1f;
+
+    }
+    public void ApplyPowerUp(PowerUpEffect pu)
+    {
+        if (pu == null) return;
+
+        switch (pu.kind)
+        {
+            case PowerUpKind.PlayerMoveSpeedMult:     PlayerMoveSpeedMult *= pu.multiplier; break;
+            case PowerUpKind.SlideCooldownMult:       SlideCooldownMult *= pu.multiplier; break;
+            case PowerUpKind.NpcSpeedMult:            NpcSpeedMult *= pu.multiplier; break;
+            case PowerUpKind.NpcScaleMult:            NpcScaleMult *= pu.multiplier; break;
+            case PowerUpKind.RefereeViewDistanceMult: RefereeViewDistanceMult *= pu.multiplier; break;
+            case PowerUpKind.RefereeConeAngleMult:    RefereeConeAngleMult *= pu.multiplier; break;
+            case PowerUpKind.RefereeRotationSpeedMult:RefereeRotationSpeedMult *= pu.multiplier; break;
+        }
+
+        // Applica subito ai runtime objects
+        ApplyRuntimeModifiersToScene();
+    }
+    private void ApplyRuntimeModifiersToScene()
+    {
+        foreach (var p in FindObjectsOfType<PlayerController>())
+            p.ApplyRuntimeModifiers(PlayerMoveSpeedMult);
+
+        foreach (var s in FindObjectsOfType<SlideTackleController>())
+            s.ApplyRuntimeModifiers(SlideCooldownMult);
+
+        foreach (var n in FindObjectsOfType<NPCController>())
+            n.ApplyRuntimeModifiers(NpcSpeedMult, NpcScaleMult);
+
+        foreach (var r in FindObjectsOfType<RefereeController>())
+            r.ApplyRuntimeModifiers(RefereeViewDistanceMult, RefereeConeAngleMult, RefereeRotationSpeedMult);
+    }
+    public void EnterPowerUpChoice()
+    {
+        if (State != GameState.Playing) return;
+        State = GameState.PowerUpChoice;
+    }
+
+    public void ExitPowerUpChoice()
+    {
+        if (State != GameState.PowerUpChoice) return;
+        State = GameState.Playing;
     }
 
     private void ApplyDifficultyIfAny()

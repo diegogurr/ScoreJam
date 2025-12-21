@@ -8,6 +8,7 @@ public class SlideTackleController : MonoBehaviour
     private float slideSpeed;
     private float slideDuration;
     private float slideCooldown;
+    private float baseSlideCooldown;
 
     private PlayerController player;
     private float slideTimer;
@@ -24,10 +25,16 @@ public class SlideTackleController : MonoBehaviour
 
     public void ApplyDifficulty(DifficultySettings settings)
     {
-        if (settings == null) return;
+        baseSlideCooldown = settings.slideCooldown;
+        slideCooldown = baseSlideCooldown * GameManager.I.SlideCooldownMult;
+
         slideSpeed = settings.slideSpeed;
         slideDuration = settings.slideDuration;
-        slideCooldown = settings.slideCooldown;
+    }
+
+    public void ApplyRuntimeModifiers(float cooldownMult)
+    {
+        slideCooldown = baseSlideCooldown * cooldownMult;
     }
 
     private void Update()

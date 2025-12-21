@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
 {
     // Tunables come only from DifficultySettings.
     private float moveSpeed;
+    private float baseMoveSpeed;
 
     public Vector2 MoveInput { get; private set; }
     public Vector2 FacingDir { get; private set; } = Vector2.right;
@@ -23,8 +24,13 @@ public class PlayerController : MonoBehaviour
 
     public void ApplyDifficulty(DifficultySettings settings)
     {
-        if (settings == null) return;
-        moveSpeed = settings.playerMoveSpeed;
+        baseMoveSpeed = settings.playerMoveSpeed;
+        moveSpeed = baseMoveSpeed * GameManager.I.PlayerMoveSpeedMult;
+    }
+
+    public void ApplyRuntimeModifiers(float moveSpeedMult)
+    {
+        moveSpeed = baseMoveSpeed * moveSpeedMult;
     }
 
     // === INPUT SYSTEM CALLBACK ===

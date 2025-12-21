@@ -11,7 +11,11 @@ public class RefereeController : MonoBehaviour
     private float viewDistance;
     private float coneAngle;
     private float rotationSpeed;
+    
+    private float runtimeDistMult = 1f, runtimeAngleMult = 1f, runtimeRotMult = 1f;
 
+// ramp multipliers (calcolati dal GameManager nel tempo)
+    private float rampDistMult = 1f, rampAngleMult = 1f, rampRotMult = 1f;
     public float GetViewDistance() => viewDistance;
     public float GetConeAngle() => coneAngle;
     public Vector2 GetForward() => forward;
@@ -26,14 +30,30 @@ public class RefereeController : MonoBehaviour
         baseRotationSpeed = settings.refereeRotationSpeed;
 
         // reset buff
-        ApplyBuff(1f, 1f, 1f);
+        ApplyBuff(baseViewDistance, baseConeAngle,baseRotationSpeed );
     }
 
     public void ApplyBuff(float distanceMult, float angleMult, float rotationMult)
     {
-        viewDistance = baseViewDistance * distanceMult;
-        coneAngle = baseConeAngle * angleMult;
-        rotationSpeed = baseRotationSpeed * rotationMult;
+        rampDistMult = distanceMult;
+        rampAngleMult = angleMult;
+        rampRotMult = rotationMult;
+        ApplyFinal();
+    }
+
+    public void ApplyRuntimeModifiers(float distMult, float angleMult, float rotMult)
+    {
+        runtimeDistMult = distMult;
+        runtimeAngleMult = angleMult;
+        runtimeRotMult = rotMult;
+        ApplyFinal();
+    }
+
+    private void ApplyFinal()
+    {
+        viewDistance = baseViewDistance * rampDistMult * runtimeDistMult;
+        coneAngle = baseConeAngle * rampAngleMult * runtimeAngleMult;
+        rotationSpeed = baseRotationSpeed * rampRotMult * runtimeRotMult;
     }
 
     private void Update()

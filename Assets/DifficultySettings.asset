@@ -17,7 +17,7 @@ MonoBehaviour:
   slideSpeed: 14
   slideDuration: 0.25
   slideCooldown: 1
-  npcCount: 6
+  npcCount: 8
   npcSpawnPadding: 0.5
   npcMoveSpeed: 3
   npcSteer: 8

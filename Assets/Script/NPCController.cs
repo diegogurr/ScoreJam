@@ -4,6 +4,9 @@ using UnityEngine;
 public class NPCController : MonoBehaviour
 {
     // Tunables come only from DifficultySettings.
+    private float moveSpeed = 2.5f;
+    private Vector3 baseScale;
+
     private float baseMoveSpeed;
     private float moveSpeedMultiplier = 1f;
     private float steer;
@@ -11,7 +14,7 @@ public class NPCController : MonoBehaviour
     private float targetReachedDistance;
     private float respawnDelay;
     private float respawnRandomBonus;
-
+    private float runtimeNpcSpeedMult = 1f;
     public bool IsActive { get; private set; } = true;
     [SerializeField] private BoxCollider2D bounds;
 
@@ -30,23 +33,38 @@ public class NPCController : MonoBehaviour
         sr = GetComponentInChildren<SpriteRenderer>();
         col = GetComponent<Collider2D>();
 
+        baseScale = transform.localScale;
+
         PickNewTarget();
     }
+
 
     public void ApplyDifficulty(DifficultySettings settings)
     {
         if (settings == null) return;
         baseMoveSpeed = settings.npcMoveSpeed;
+        moveSpeed = baseMoveSpeed; // poi verrà moltiplicato dal ramp
+
         steer = settings.npcSteer;
         respawnDelay = settings.npcRespawnDelay;
         respawnRandomBonus = settings.npcRespawnRandomBonus;
         wanderRadius = settings.npcWanderRadius;
         targetReachedDistance = settings.npcTargetReachedDistance;
     }
-
-    public void SetMoveSpeedMultiplier(float multiplier)
+    public void ApplyRuntimeModifiers(float npcSpeedMult, float npcScaleMult)
     {
-        moveSpeedMultiplier = Mathf.Max(0f, multiplier);
+        runtimeNpcSpeedMult = npcSpeedMult;
+        transform.localScale = baseScale * npcScaleMult;
+
+        // aggiorna subito la velocità effettiva (con ramp attuale)
+        SetMoveSpeedMultiplier(GameManager.I.NpcSpeedMultiplier);
+    }
+
+    public void SetMoveSpeedMultiplier(float rampMult)
+    {
+        float final = baseMoveSpeed * rampMult * runtimeNpcSpeedMult;
+        // usa final nel tuo movimento (o assegnalo a una variabile moveSpeedCurrent)
+        moveSpeed = final;
     }
 
     public void SetBounds(BoxCollider2D newBounds)
@@ -75,7 +93,7 @@ public class NPCController : MonoBehaviour
         if (!IsActive) return;
 
         Vector2 dir = (target - (Vector2)transform.position).normalized;
-        float speed = baseMoveSpeed * moveSpeedMultiplier;
+        float speed = moveSpeed * moveSpeedMultiplier;
         Vector2 desired = dir * speed;
         rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, desired, 1f - Mathf.Exp(-steer * Time.fixedDeltaTime));
     }
