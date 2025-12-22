@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9947fce04028f468baeb2d4e6b9151, type: 3}
   m_Name: PU_RefereeViewDistance
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpEffect
-  title: Referee View Distance
-  description: He cannot see well
+  title: Short-Sighted Ref
+  description: "The ref forgot their glasses. Stay a bit farther, you\u2019re fine."
   kind: 4
   multiplier: 0.8

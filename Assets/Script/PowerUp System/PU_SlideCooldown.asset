@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9947fce04028f468baeb2d4e6b9151, type: 3}
   m_Name: PU_SlideCooldown
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpEffect
-  title: Slide Cooldown
-  description: Faster slide cooldown
+  title: Slippery Business
+  description: Your knees are well-oiled. Slide more often, regret it later.
   kind: 1
   multiplier: 0.8

@@ -6576,9 +6576,12 @@ MonoBehaviour:
   firstAtScore: 100
   everyScore: 100
   pool:
+  - {fileID: 11400000, guid: 82a26a3f08d0c3644b44fbbad603ea59, type: 2}
+  - {fileID: 11400000, guid: c04e8cb0c171f1f4d969fb0fe0c7ee2e, type: 2}
   - {fileID: 11400000, guid: 62d0472d6b16d6e4cb8832478a4cc591, type: 2}
-  - {fileID: 11400000, guid: 902e99cf94ff3924c9546b6822e4a6a6, type: 2}
+  - {fileID: 11400000, guid: 90dedc3f9bc939c4590b97eab87500c8, type: 2}
   - {fileID: 11400000, guid: 464d5072020647345b406f61d614c162, type: 2}
+  - {fileID: 11400000, guid: 902e99cf94ff3924c9546b6822e4a6a6, type: 2}
   popup: {fileID: 1714005610}
   choicesCount: 3
 --- !u!4 &707454130
