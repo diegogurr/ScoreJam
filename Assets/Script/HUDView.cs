@@ -13,6 +13,8 @@ public class HUDView : MonoBehaviour
 
     [Header("Slide Cooldown")]
     [SerializeField] private Slider slideCooldownSlider;
+    [SerializeField] private Image slideCooldownImage;
+
     [Tooltip("Optional. If null, will auto-find at runtime.")]
     [SerializeField] private SlideTackleController slide;
 
@@ -49,6 +51,8 @@ public class HUDView : MonoBehaviour
 
         if (slideCooldownSlider != null)
             slideCooldownSlider.value = slide != null ? slide.CooldownNormalized : 1f;
+        if(slideCooldownImage != null)
+            slideCooldownImage.fillAmount = slide != null ? slide.CooldownNormalized : 1f;
     }
 
     private void HookGameManager()
