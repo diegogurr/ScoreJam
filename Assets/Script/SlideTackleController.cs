@@ -17,13 +17,18 @@ public class SlideTackleController : MonoBehaviour
     private float cooldownTimer;
     private Vector2 slideDir;
     private bool isSliding; 
-    
+    private TrailRenderer trail;
+
     public event System.Action<NPCController> OnSlideHit;
 
     private void Awake()
     {
         player = GetComponent<PlayerController>();
+        trail = GetComponentInChildren<TrailRenderer>();
+        if (trail != null)
+            trail.emitting = false;
     }
+
 
     public void ApplyDifficulty(DifficultySettings settings)
     {
@@ -80,6 +85,9 @@ public class SlideTackleController : MonoBehaviour
         slideTimer = slideDuration;
         cooldownTimer = slideCooldown;
 
+        if (trail != null)
+            trail.emitting = true;
+        
         if (!string.IsNullOrWhiteSpace(slideSfxName) && AudioManager.instance != null)
             AudioManager.instance.PlaySoundSFXWithoutPitch(slideSfxName);
 
@@ -94,7 +102,11 @@ public class SlideTackleController : MonoBehaviour
     {
         isSliding = false;
         player.MovementLocked = false;
+
+        if (trail != null)
+            trail.emitting = false;
     }
+
 
     /// <summary>0..1, where 1 means "ready".</summary>
     public float CooldownNormalized
@@ -113,6 +125,9 @@ public class SlideTackleController : MonoBehaviour
         slideTimer = 0f;
         player.MovementLocked = false;
         player.Stop();
+        
+        if (trail != null)
+            trail.emitting = false;
     }
     private void OnTriggerEnter2D(Collider2D other)
     {
