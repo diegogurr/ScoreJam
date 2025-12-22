@@ -62,11 +62,18 @@ public class PowerUpManager : MonoBehaviour
         if (!armed) return;
         if (GameManager.I.State != GameState.Playing) return;
 
-        if (score < nextScore) return;
+        // SE sto per triggerare il powerup → niente shake
+        if (score >= nextScore)
+        {
+            armed = false;
+            TriggerChoice();
+            return;
+        }
 
-        armed = false;
-        TriggerChoice();
+        // Altrimenti è uno score "normale"
+        GameManager.I.ShakeCamera();
     }
+
 
     private void TriggerChoice()
     {

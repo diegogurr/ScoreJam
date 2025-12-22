@@ -263,6 +263,12 @@ public class GameManager : MonoBehaviour
         // Applica subito ai runtime objects
         ApplyRuntimeModifiersToScene();
     }
+
+    public void ShakeCamera()
+    {
+        Camera.main.GetComponent<CameraShake>()?.TriggerShake(difficulty.cameraShakeDuration,difficulty.cameraShakeIntensity );
+    }
+    
     private void ApplyRuntimeModifiersToScene()
     {
         foreach (var p in FindObjectsOfType<PlayerController>())

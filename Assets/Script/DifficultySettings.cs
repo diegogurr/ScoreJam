@@ -71,6 +71,10 @@ public class DifficultySettings : ScriptableObject
     [Header("Game Over FX")]
     public string gameOverSfxName = "GameOver";
 
+    [Header("Camera Shake")]
+    [Min(0f)] public float cameraShakeDuration = 0.1f;
+    [Min(0f)] public float cameraShakeIntensity = 0.1f;
+    
     [Header("Music")]
     public string backgroundMusicName = "BackgroundMusic";
 }
