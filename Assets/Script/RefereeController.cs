@@ -66,7 +66,12 @@ public class RefereeController : MonoBehaviour
     {
         viewDistance = baseViewDistance * rampDistMult * runtimeDistMult;
         coneAngle = baseConeAngle * rampAngleMult * runtimeAngleMult;
+
+        // HARD CAPS (anti-ref-blind)
+        viewDistance = Mathf.Max(viewDistance, baseViewDistance * 0.6f);
+        coneAngle   = Mathf.Max(coneAngle,   baseConeAngle   * 0.55f);
     }
+
 
     private void Update()
     {

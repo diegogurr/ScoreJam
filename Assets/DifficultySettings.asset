@@ -37,8 +37,8 @@ MonoBehaviour:
   refereeConeColorAfterFirstLoss: {r: 1, g: 1, b: 0, a: 0.101960786}
   refereeConeColorAfterSecondLoss: {r: 1, g: 0, b: 0, a: 0.101960786}
   refereeBuffEverySeconds: 5
-  refereeDistanceBuffPerStep: 0.01
-  refereeAngleBuffPerStep: 0.01
+  refereeDistanceBuffPerStep: 0.025
+  refereeAngleBuffPerStep: 0.025
   refereeMaxDistanceMultiplier: 3
   refereeMaxAngleMultiplier: 3
   pointsPerSuccess: 10
@@ -51,4 +51,6 @@ MonoBehaviour:
   foulFlashFadeSeconds: 0.25
   foulFreezeSeconds: 1
   gameOverSfxName: GameOver
+  cameraShakeDuration: 0.1
+  cameraShakeIntensity: 0.1
   backgroundMusicName: BackgroundMusic

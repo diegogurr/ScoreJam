@@ -16,6 +16,7 @@ public class PowerUpManager : MonoBehaviour
 
     private int nextScore;
     private bool armed = true;
+    private int powerUpCount;
 
     private void Start()
     {
@@ -44,6 +45,7 @@ public class PowerUpManager : MonoBehaviour
     private void ResetPowerUpState()
     {
         nextScore = firstAtScore;
+        powerUpCount = 0;
         armed = true;
         if (popup != null)
             popup.Hide();
@@ -87,8 +89,13 @@ public class PowerUpManager : MonoBehaviour
     {
         GameManager.I.ApplyPowerUp(chosen);
 
-        nextScore += everyScore;
+        powerUpCount++;
+
+        int extraCost = Mathf.RoundToInt(everyScore * (1f + powerUpCount * 0.35f));
+        nextScore += extraCost;
+
         armed = true;
+
 
         GameManager.I.ExitPowerUpChoice();
         popup.Hide();
